@@ -6,4 +6,6 @@ Create two secrets in the flow's namespace before running it:
 - `LINUX_SSH_KEY`: the private key Ansible uses to connect to the hosts.
 - `LINUX_KNOWN_HOSTS`: the `ssh-keyscan` output for the hosts, so host keys are verified.
 
+It needs plugin-ansible 3.0 or later.
+
 The IPs in `inventory/linux.yml` are placeholders from 192.0.2.0/24. Replace them with your own hosts.

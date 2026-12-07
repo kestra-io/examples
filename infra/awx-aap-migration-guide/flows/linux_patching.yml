@@ -46,7 +46,6 @@ tasks:
           id_lab: "{{ secret('LINUX_SSH_KEY') }}"
           known_hosts: "{{ secret('LINUX_KNOWN_HOSTS') }}"
         env:
-          HOME: /tmp
           # verify hosts against the LINUX_KNOWN_HOSTS secret
           ANSIBLE_SSH_COMMON_ARGS: "-o UserKnownHostsFile=known_hosts"
         beforeCommands:
