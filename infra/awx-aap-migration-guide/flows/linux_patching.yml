@@ -38,6 +38,7 @@ tasks:
         type: io.kestra.plugin.ansible.cli.AnsibleCLI
         containerImage: quay.io/ansible/awx-ee:24.6.1
         streamLogs: true
+        autoInstallPythonRequirements: false # the requirements.txt at this repo's root is not for this flow
         taskRunner:
           type: io.kestra.plugin.scripts.runner.docker.Docker
           entryPoint: [/opt/builder/bin/entrypoint] # the EE's own init: adds the container uid to /etc/passwd, which ssh needs
