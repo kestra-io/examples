@@ -1,0 +1,11 @@
+all:
+  vars:
+    ansible_user: ops
+  children:
+    dev:
+      hosts:
+        linux-dev-01: { ansible_host: 192.0.2.11 }
+    prod:
+      hosts:
+        linux-prod-01: { ansible_host: 192.0.2.21 }
+        linux-prod-02: { ansible_host: 192.0.2.22 }
