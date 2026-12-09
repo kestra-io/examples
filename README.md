@@ -29,66 +29,34 @@
 
 ## 🌟 What is this repository?
 
-Runnable code that goes with Kestra's guides on [kestra.io](https://kestra.io), plus the public container images that the [docs](https://kestra.io/docs) and [Blueprints](https://kestra.io/blueprints) use in script tasks.
+Complete example projects for Kestra: flows together with the files they run, such as Ansible playbooks and inventories, Python packages, SQL models or sample data. Projects usually go with a guide on [kestra.io](https://kestra.io).
 
-Each guide has its own folder with a README, the Kestra flows, and any files the flows need (playbooks, scripts, inventories). Flows clone this repository at `main`, so what you see here is what runs.
+Each project has its own folder with a README, its flows, and everything those flows need. The flows clone this repository at `main`, so what you see here is what runs.
 
 > [!TIP]
-> **Looking for flow examples?** [Blueprints](https://kestra.io/blueprints) is the best place to find them. It has over 2,000 ready-to-use flows covering data, AI and infrastructure use cases, and you can import any of them straight into Kestra from the **Blueprints** page in the UI. The source lives in [kestra-io/blueprints](https://github.com/kestra-io/blueprints).
+> **Looking for flow examples?** Use [Blueprints](https://kestra.io/blueprints). It has over 2,000 ready-to-use flows covering data, AI and infrastructure use cases, and you can import any of them straight into Kestra from the **Blueprints** page in the UI. The source lives in [kestra-io/blueprints](https://github.com/kestra-io/blueprints).
 >
-> This repository is for examples that need more than a single flow file, such as the playbooks, scripts and inventories that go with a migration guide.
+> This repository is only for projects that don't fit in a single flow file.
 
 ## 📖 Table of Contents
 
-- [📚 Guides](#-guides)
-- [🐳 Container Images](#-container-images)
+- [📚 Projects](#-projects)
 - [🚀 Quick Start](#-quick-start)
 - [🗂️ Repository Layout](#️-repository-layout)
 - [🤝 Contributing](#-contributing)
+- [🐳 Container Images](#-container-images)
 - [🌐 Join the Community](#-join-the-community)
 - [📄 License](#-license)
 
 ---
 
-## 📚 Guides
+## 📚 Projects
 
-| Guide | Folder | What it shows |
+| Project | Folder | What it shows |
 |---|---|---|
-| [AWX and AAP migration](https://kestra.io/resources/migration/awx) | [`infra/awx-aap-migration-guide`](infra/awx-aap-migration-guide) | An AWX job template converted to a Kestra flow: survey to inputs, schedule to a `Schedule` trigger, plus an MCP tool trigger. The Ansible playbook runs unchanged. |
+| [AWX and AAP migration guide](https://kestra.io/resources/migration/awx) | [`infra/awx-aap-migration-guide`](infra/awx-aap-migration-guide) | An AWX job template converted to a Kestra flow: survey to inputs, schedule to a `Schedule` trigger, plus an MCP tool trigger. The Ansible playbook runs unchanged. |
 
-Read each folder's README for the secrets and plugin versions it needs.
-
----
-
-## 🐳 Container Images
-
-Images are built from [`dockerfiles/`](dockerfiles) and published to GitHub Container Registry as `ghcr.io/kestra-io/<name>:latest` for `linux/amd64` and `linux/arm64`. Use them as the `containerImage` of a script task:
-
-```yaml
-- id: transform
-  type: io.kestra.plugin.scripts.python.Script
-  containerImage: ghcr.io/kestra-io/pydata:latest
-  script: |
-    import pandas as pd
-    print(pd.__version__)
-```
-
-| Image | Contents |
-|---|---|
-| `pydata` | Python 3.11 with `kestra`, pandas, pyarrow, scikit-learn, SQLAlchemy, requests, Faker, openai |
-| `kestrapy` | Python 3.11 (Alpine) with the `kestra` package only |
-| `aws` | `pydata` basics plus awswrangler |
-| `awsbatch` | `aws` plus the AWS CLI |
-| `duckdb` | Python 3.11 with DuckDB, pandas, pyarrow |
-| `polars` | Python 3.10 with Polars (SQLAlchemy and ADBC extras) |
-| `modal` | Python 3.11 with the Modal client |
-| `sqlmesh` | Python 3.11 with SQLMesh |
-| `malloy` | Node with `malloy-cli` (`linux/amd64` only) |
-| `rdata` | R with dplyr, arrow, tidyverse, data.table and other common packages |
-| `powershell` | PowerShell 7 with OpenSSH and PSWSMan |
-| `ghcli` | Alpine with the GitHub CLI and git |
-
-See [Installing dependencies](https://kestra.io/docs/scripts/installing-dependencies) for other ways to manage packages in script tasks.
+Read each project's README for the secrets and plugin versions it needs.
 
 ---
 
@@ -107,7 +75,7 @@ docker run --pull=always --rm -it -p 8080:8080 --user=root \
   kestra/kestra:latest-slim server local
 ```
 
-Open [http://localhost:8080](http://localhost:8080), go to **Flows**, then **Create**, and paste the flow from the guide you're following (for example [`infra/awx-aap-migration-guide/flows/linux_patching.yml`](infra/awx-aap-migration-guide/flows/linux_patching.yml)). Add the secrets listed in that guide's README before you run it.
+Open [http://localhost:8080](http://localhost:8080), go to **Flows**, then **Create**, and paste the flow from the project you're trying (for example [`infra/awx-aap-migration-guide/flows/linux_patching.yml`](infra/awx-aap-migration-guide/flows/linux_patching.yml)). Add the secrets listed in that project's README before you run it.
 
 For Windows commands and other ways to install Kestra, see the [installation docs](https://kestra.io/docs/installation).
 
@@ -116,31 +84,38 @@ For Windows commands and other ways to install Kestra, see the [installation doc
 ## 🗂️ Repository Layout
 
 ```
-<area>/<guide-name>/
-  README.md        link to the guide, required secrets and plugin versions
+<area>/<project-name>/
+  README.md        what it shows, linked guide, required secrets and plugin versions
   flows/           Kestra flows
   ...              whatever the flows run: playbooks, scripts, inventories, data
-dockerfiles/       images rebuilt when their Dockerfile changes
-dockerfiles-manual/  images built on demand
+dockerfiles/       legacy images, see below
+dockerfiles-manual/
 ```
 
-Paths inside a guide folder are referenced by its flows, so moving or renaming a folder breaks anyone who already imported them.
+Paths inside a project folder are referenced by its flows, so moving or renaming a folder breaks anyone who already imported them.
 
 ---
 
 ## 🤝 Contributing
 
-To add a guide:
+Before adding a project, check that it needs more than one flow file. If it's a single self-contained flow, contribute it to [kestra-io/blueprints](https://github.com/kestra-io/blueprints) instead.
 
-1. Create `<area>/<guide-name>/` following the layout above.
+To add a project:
+
+1. Create `<area>/<project-name>/` following the layout above.
 2. Reference files by their path from the repository root, since flows clone the whole repository.
 3. Use placeholder values only: documentation IP ranges such as `192.0.2.0/24`, and `{{ secret('...') }}` for credentials.
-4. Test the flow end to end on a recent Kestra version and say which one in the PR.
-5. Add a row to the [Guides](#-guides) table.
+4. Use official images (for example `python:3.13-slim`) and install what the flow needs in the task. Don't add new images to `dockerfiles/`.
+5. Test the flow end to end on a recent Kestra version and say which one in the PR.
+6. Add a row to the [Projects](#-projects) table.
 
-If your example is a single self-contained flow, contribute it to [kestra-io/blueprints](https://github.com/kestra-io/blueprints) instead.
+---
 
-To add or change an image, edit or add a `*.Dockerfile` in `dockerfiles/`. Pushing to `main` builds and publishes it. Include `LABEL org.opencontainers.image.source=https://github.com/kestra-io/examples` so the package links back here.
+## 🐳 Container Images
+
+[`dockerfiles/`](dockerfiles) builds the `ghcr.io/kestra-io/<name>:latest` images (`pydata`, `kestrapy`, `rdata` and others). Older docs pages, blueprints and user flows still pull them, so they stay published, but new examples no longer use them. See [Installing dependencies](https://kestra.io/docs/scripts/installing-dependencies) for the current approach.
+
+Changes here are limited to keeping the existing images building.
 
 ---
 

@@ -2,9 +2,11 @@
 
 Scanned `kestra-io/docs` (`origin/main` @ b9474aeb4) and `kestra-io/blueprints` (`origin/main`, 2026-12-01) for links to this repo, GHCR images built here, and file names. `tests/fixtures/api/*.json` hits in docs are cached blueprint API responses, not real usage, so they're excluded from counts below.
 
-### Container images (the main reason this repo still matters)
+### Container images (legacy, kept published)
 
 Built by `.github/workflows/*.yml` and pushed as `ghcr.io/kestra-io/<name>:latest`.
+
+Decision (2026-12-09): **leave the images as they are.** Examples are moving away from them, but docs pages, blueprints and user flows we can't see may still pull them. The "Verdict" column below is now just a record of current usage, not a removal plan.
 
 | Image | Docs pages | Blueprints | Verdict |
 |---|---|---|---|
@@ -14,17 +16,17 @@ Built by `.github/workflows/*.yml` and pushed as `ghcr.io/kestra-io/<name>:lates
 | `malloy` | 0 | `malloy-semantic-row-count-parity-gate` | Keep |
 | `sqlmesh` | 0 | `sqlmesh-model-unit-test-and-breaking-change-gate` | Keep |
 | `rdata` (manual build) | `16.scripts/05.installing-dependencies` | 0 | Keep |
-| `aws` | 1 blog (`iceberg-for-aws-users`) | 0 | Keep or swap blog to `pydata` |
-| `polars` | 1 blog (2023 Dremio) | 0 | Candidate to drop |
-| `powershell` | 0 (fixtures only) | 0 | Candidate to drop |
-| `awsbatch` | 0 | 0 | Drop |
-| `duckdb` | 0 | 0 | Drop |
-| `ghcli` | 0 | 0 | Drop |
-| `product-automations` | 0 | 0 | Drop (or move to whichever internal repo uses it, check first) |
+| `aws` | 1 blog (`iceberg-for-aws-users`) | 0 | Unused or barely used |
+| `polars` | 1 blog (2023 Dremio) | 0 | Unused or barely used |
+| `powershell` | 0 (fixtures only) | 0 | Unused or barely used |
+| `awsbatch` | 0 | 0 | Unused |
+| `duckdb` | 0 | 0 | Unused |
+| `ghcli` | 0 | 0 | Unused |
+| `product-automations` | 0 | 0 | Unused or barely used |
 
-Docs `16.scripts/05.installing-dependencies` explicitly advertises this repo as the home of Kestra's public images, so the image catalog is the thing to resurface around.
+Docs `16.scripts/05.installing-dependencies` still advertises this repo as the home of Kestra's public images. Worth updating that page to say they're legacy once docs and blueprints stop using them.
 
-Images used by docs/blueprints that are **not** built here: `tools` (104 refs), `dbt-duckdb`, `dbt-bigquery`, `dbt-postgres`, `dbt-snowflake`, `dbt-redshift`, `dbt-dremio`, `docker-dbt`, `liquibase`, `dlt`, `scrapy`, `databricks-sql-cli`, `migration-assistant`, `mcp-server-python`. Worth deciding whether those should be consolidated here.
+Images used by docs/blueprints that are **not** built here: `tools` (104 refs), `dbt-duckdb`, `dbt-bigquery`, `dbt-postgres`, `dbt-snowflake`, `dbt-redshift`, `dbt-dremio`, `docker-dbt`, `liquibase`, `dlt`, `scrapy`, `databricks-sql-cli`, `migration-assistant`, `mcp-server-python`.
 
 ### Image build health
 
@@ -58,11 +60,11 @@ No references found in docs or blueprints for any of these:
 | Path | Notes | Verdict |
 |---|---|---|
 | `ForEachItem/` | `0_orders_parallel` matches an inline snippet in the 0.13 release blog, not a link | Drop or convert to blueprints |
-| `main.tf`, `variables.tf`, `.terraform.lock.hcl`, `terraform_oss.md`, `terraform_cloud.md`, `data_infrastructure_as_code.md` | Old Terraform provider walkthrough; docs has its own Terraform pages | Drop |
+| `main.tf`, `variables.tf`, `.terraform.lock.hcl`, `terraform_oss.md`, `terraform_cloud.md`, `data_infrastructure_as_code.md` | Old Terraform provider walkthrough; docs has its own Terraform pages | Unused |
 | `images/` (`gcp_setup.md`, `s3.tf`, PNGs) | Only `install.png` is used (README) | Drop all but `install.png` |
-| `docker-compose.yml` | README tells users to curl the one from `kestra-io/kestra` instead | Drop |
+| `docker-compose.yml` | README tells users to curl the one from `kestra-io/kestra` instead | Unused |
 | `.env_example`, `encode_env_vars.bash` | Old `SECRET_` env var pattern | Drop (or fold into a short secrets note) |
-| `pluginDefaults.yml`, `requirements.txt` | Orphaned | Drop |
+| `pluginDefaults.yml`, `requirements.txt` | Orphaned | Unused |
 | README "Cloud & Eneterprise Edition" section | Typo, unrelated to the repo's purpose | Rewrite |
 
 ### AWX/AAP migration guide (added in #10, 2026-12-07)
@@ -77,20 +79,19 @@ No references found in docs or blueprints for any of these:
 
 ### Suggested direction
 
-The repo ends up with two jobs: **companion code for kestra.io guides** and **Kestra's public container images**.
+The repo's job is **example projects with more than one file** (flows plus playbooks, scripts, data), usually tied to a kestra.io guide. Single-flow examples go to Blueprints. The images stay published for existing users but aren't part of the pitch.
 
 ```
-README.md                         index of guides + image catalog
+README.md                         index of projects, Blueprints pointer, short legacy images note
 infra/awx-aap-migration-guide/    unchanged (path is load-bearing)
-<area>/<guide-name>/              future guides, same shape: README, flows/, supporting files
-dockerfiles/  dockerfiles-manual/ images
+<area>/<project-name>/            future projects, same shape: README, flows/, supporting files
+dockerfiles/  dockerfiles-manual/ legacy images, left as is
 .github/workflows/                image builds (+ flow validation for */*/flows/*.yml later)
 ```
 
 1. Rewrite the root README as that index, with the AWX guide first.
 2. Delete the orphaned Terraform/ForEachItem/env/compose/`pluginDefaults.yml`/`requirements.txt` files and unused `images/`. Update the comment in `linux_patching.yml`.
-3. Fix Dockerfiles (drop `loguru`, dedupe ion, bump EOL bases), re-enable the weekly rebuild, add `rdata` to it.
-4. Decide on unused images (`awsbatch`, `duckdb`, `ghcli`, `product-automations`, `powershell`, `polars`). Deleting a Dockerfile doesn't delete the GHCR package, so existing pulls keep working until it's removed in GHCR.
-5. Docs: ask Fernando to link the folder from the guide in docs#6478. Separately, either restore the three `scripts/*.py` the old docs examples clone (as a guide-shaped folder, with the docs paths updated) or rewrite those snippets to use namespace files.
+3. Images: no removals. At most, keep them building (re-enable the weekly rebuild or leave it off) and drop `loguru` if it ever breaks a build.
+4. Docs: ask Fernando to link the folder from the guide in docs#6478. Separately, either restore the three `scripts/*.py` the old docs examples clone (as a guide-shaped folder, with the docs paths updated) or rewrite those snippets to use namespace files.
 
 Not checked: `kestra-io/kestra`, plugin repos, academy repos, and external blogs that may pull these images. GHCR pull counts weren't available (token lacks `read:packages`).
