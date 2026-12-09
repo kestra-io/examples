@@ -33,7 +33,10 @@ Runnable code that goes with Kestra's guides on [kestra.io](https://kestra.io), 
 
 Each guide has its own folder with a README, the Kestra flows, and any files the flows need (playbooks, scripts, inventories). Flows clone this repository at `main`, so what you see here is what runs.
 
-For single-flow examples, browse [Blueprints](https://kestra.io/blueprints) instead.
+> [!TIP]
+> **Looking for flow examples?** [Blueprints](https://kestra.io/blueprints) is the best place to find them. It has over 2,000 ready-to-use flows covering data, AI and infrastructure use cases, and you can import any of them straight into Kestra from the **Blueprints** page in the UI. The source lives in [kestra-io/blueprints](https://github.com/kestra-io/blueprints).
+>
+> This repository is for examples that need more than a single flow file, such as the playbooks, scripts and inventories that go with a migration guide.
 
 ## 📖 Table of Contents
 
@@ -134,6 +137,8 @@ To add a guide:
 3. Use placeholder values only: documentation IP ranges such as `192.0.2.0/24`, and `{{ secret('...') }}` for credentials.
 4. Test the flow end to end on a recent Kestra version and say which one in the PR.
 5. Add a row to the [Guides](#-guides) table.
+
+If your example is a single self-contained flow, contribute it to [kestra-io/blueprints](https://github.com/kestra-io/blueprints) instead.
 
 To add or change an image, edit or add a `*.Dockerfile` in `dockerfiles/`. Pushing to `main` builds and publishes it. Include `LABEL org.opencontainers.image.source=https://github.com/kestra-io/examples` so the package links back here.
 
